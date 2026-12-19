@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saarthi — Hands on the handlebar. Voice on the check-in.</title>
+<meta name="description" content="Saarthi is a voice-first companion for gig workers in India. Speak for thirty seconds — it logs your earnings, predicts which platform pays best right now, and nudges you before exhaustion costs you money.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1B4332; --forest-2:#143527; --canopy:#40916C; --canopy-soft:#5CA87F;
+  --fern:#EFF6EE; --fern-2:#E3EFE1; --paper:#FBFBF8; --card:#FFFFFF;
+  --ink:#1B4332; --body:#33503F; --secondary:#4B6E5C; --muted:#7E9A88;
+  --line:#D1DCD4; --line-soft:#E6EDE7; --ochre:#A96F1F; --ochre-bg:#FBF3E2;
+  --error:#8C2B2B;
+  --shadow-sm:0 1px 2px rgba(27,67,50,.06), 0 4px 14px rgba(27,67,50,.05);
+  --shadow-md:0 2px 4px rgba(27,67,50,.06), 0 16px 40px rgba(27,67,50,.10);
+  --shadow-lg:0 4px 8px rgba(27,67,50,.08), 0 28px 64px rgba(27,67,50,.16);
+  --serif:"Fraunces", Georgia, serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--body);background:var(--paper);-webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--forest);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--canopy);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--canopy);font-weight:600;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--canopy)}
+h1,h2,h3{font-family:var(--serif);color:var(--ink);font-weight:500;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.4vw,48px)}
+h2 em,h1 em{font-style:italic;font-weight:400;color:var(--canopy)}
+.lede{font-size:18px;line-height:1.65;color:var(--secondary);max-width:560px}
+section{scroll-margin-top:88px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(251,251,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .25s}
+header.scrolled{border-bottom-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:36px;background:var(--forest);border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.brand-mark svg{width:20px;height:20px}
+.brand-word{font-family:var(--serif);font-size:23px;font-weight:600;color:var(--ink);line-height:1;letter-spacing:-.01em}
+.brand-word span{color:var(--canopy)}
+.brand-sub{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.nav-links{display:flex;gap:30px;font-size:14.5px;font-weight:500;color:var(--secondary)}
+.nav-links a:hover{color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:transform .15s ease, background .15s ease, box-shadow .15s ease}
+.btn-dark{background:var(--forest);color:#fff}
+.btn-dark:hover{background:var(--forest-2);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--canopy);color:var(--canopy)}
+.btn-sm{padding:9px 16px;font-size:14px;border-radius:9px}
+.github-link{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--secondary)}
+.github-link:hover{color:var(--ink)}
+.github-link svg{width:18px;height:18px}
+@media(max-width:900px){.nav-links{display:none}.github-link span{display:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:158px 0 72px;background:var(--fern);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(27,67,50,.055) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;position:relative}
+.hero h1{font-size:clamp(44px,6vw,68px);margin:20px 0 22px}
+.hero .lede{margin-bottom:30px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-note{margin-top:18px;font-size:13.5px;color:var(--muted)}
+.hero-note strong{color:var(--secondary);font-weight:600}
+.hero-facts{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;display:flex;gap:0}
+.hero-facts div{padding-right:26px;margin-right:26px;border-right:1px solid var(--line)}
+.hero-facts div:last-child{border:0;margin:0;padding:0}
+.hero-facts b{display:block;font-family:var(--serif);font-size:24px;color:var(--ink);font-weight:600;line-height:1.1}
+.hero-facts span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- phone ---------- */
+.phone-stage{position:relative;display:flex;justify-content:center}
+.phone-stage::before{content:"";position:absolute;width:340px;height:340px;border:1px dashed var(--canopy);opacity:.35;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.phone{position:relative;width:min(360px,100%);background:#fff;border:1px solid var(--line);border-radius:42px;padding:12px;box-shadow:var(--shadow-lg)}
+.phone-screen{background:var(--fern);border-radius:32px;overflow:hidden;display:flex;flex-direction:column;height:640px;border:1px solid var(--line-soft)}
+.phone-notch{height:26px;display:flex;justify-content:center;align-items:center;background:var(--fern)}
+.phone-notch i{width:86px;height:20px;background:var(--forest);border-radius:0 0 12px 12px;display:block}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 10px}
+.p-lang{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:700;color:var(--forest);cursor:pointer}
+.p-loc{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--secondary);font-weight:500}
+.p-loc svg{width:14px;height:14px;color:var(--canopy)}
+.p-avatar{width:34px;height:34px;border-radius:50%;background:var(--canopy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.p-nudge{margin:0 14px 10px;background:linear-gradient(90deg,rgba(64,145,108,.16),rgba(64,145,108,.04));border:1px solid rgba(64,145,108,.35);border-radius:14px;padding:12px 12px 12px 14px;display:flex;gap:11px;align-items:flex-start;animation:slideIn .5s ease}
+.p-nudge.hide{display:none}
+@keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.p-nudge .ico{font-size:20px;line-height:1.1}
+.p-nudge b{font-size:13.5px;color:var(--ink);display:block}
+.p-nudge p{font-size:12.5px;color:var(--secondary);line-height:1.45}
+.p-nudge button{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer;padding:2px 4px;line-height:1}
+.p-rec{margin:0 14px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.p-rec-top{display:flex;justify-content:space-between;align-items:center}
+.p-rec-top span{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--forest)}
+.p-ai{background:rgba(64,145,108,.14);color:var(--canopy);font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px}
+.p-best{display:flex;gap:11px;align-items:center;background:rgba(64,145,108,.07);border:1px solid rgba(64,145,108,.22);border-radius:10px;padding:9px 10px;margin-top:10px}
+.p-best .tile{width:34px;height:34px;border-radius:9px;background:rgba(64,145,108,.14);display:grid;place-items:center;color:var(--canopy);flex:none}
+.p-best b{font-size:13px;color:var(--ink);display:block;line-height:1.3}
+.p-best small{font-size:11px;color:var(--secondary);display:block}
+.p-best .why{font-size:11px;color:var(--canopy);font-weight:600;display:block;margin-top:1px}
+.p-rate{margin-left:auto;text-align:right;flex:none}
+.p-rate b{font-size:17px;color:var(--forest)}
+.p-rate span{font-size:11px;color:var(--muted);display:block}
+.p-chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.p-chat::-webkit-scrollbar{width:4px}.p-chat::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.bubble{max-width:82%}
+.bubble .who{font-size:12px;font-weight:700;margin:0 0 3px 6px}
+.bubble .text{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13.5px;line-height:1.45;color:var(--ink);animation:pop .3s ease}
+.bubble.user{align-self:flex-end}
+.bubble.user .who{text-align:right;margin:0 6px 3px 0;color:var(--secondary)}
+.bubble.user .text{background:var(--fern);border-radius:16px 16px 4px 16px;margin-left:auto}
+.bubble.ai .who{color:var(--canopy)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:4px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--canopy);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.p-summary{margin:0 14px 10px;background:var(--forest);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;display:none;line-height:1.5}
+.p-summary.show{display:block;animation:pop .35s ease}
+.p-summary b{color:#fff}
+.p-mic-wrap{padding:6px 14px 14px;text-align:center}
+.p-status{display:inline-block;background:#1B4332;color:#D8E8DC;font-size:11px;font-weight:800;letter-spacing:.14em;padding:6px 14px;border-radius:999px}
+.p-status.live{color:#fff;background:var(--canopy)}
+.p-mic{width:68px;height:68px;border-radius:50%;border:2px solid var(--canopy);background:rgba(64,145,108,.16);display:grid;place-items:center;margin:12px auto 6px;cursor:pointer;color:var(--canopy);transition:transform .15s, background .15s, box-shadow .2s}
+.p-mic svg{width:28px;height:28px}
+.p-mic:hover{transform:scale(1.05)}
+.p-mic.recording{transform:scale(1.1);background:rgba(64,145,108,.35);box-shadow:0 0 0 10px rgba(64,145,108,.12)}
+.p-mic:disabled{opacity:.55;cursor:default;transform:none}
+.p-mic-hint{font-size:12px;color:var(--muted)}
+.demo-steps{display:flex;gap:6px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.demo-steps span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.demo-steps span.done{background:var(--forest);color:#fff;border-color:var(--forest)}
+.demo-steps span.now{border-color:var(--canopy);color:var(--canopy);font-weight:600}
+.demo-caption{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:980px){.hero{padding-top:120px}.hero-grid{grid-template-columns:1fr}.phone-stage{order:2}}
+
+/* ---------- problem / how ---------- */
+.problem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+.problem-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:24px;box-shadow:var(--shadow-sm)}
+.problem-card .num{font-family:var(--mono);font-size:12px;color:var(--canopy);letter-spacing:.12em}
+.problem-card h3{font-size:21px;margin:12px 0 8px}
+.problem-card p{font-size:14.5px;color:var(--secondary);line-height:1.6}
+@media(max-width:900px){.problem-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.problem-grid{grid-template-columns:1fr}}
+.how-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}
+.how-callout{margin-top:28px;border:1px solid var(--canopy);background:#fff;border-left:4px solid var(--canopy);border-radius:10px;padding:18px 20px}
+.how-callout p{font-size:15px}
+.how-callout .muted{font-size:13.5px;color:var(--muted);margin-top:6px}
+.how-note{margin-top:18px;font-size:13.5px;color:var(--muted)}
+.steps{list-style:none;counter-reset:step}
+.steps li{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:4px}
+.steps li::before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:13px;font-weight:600;color:var(--canopy);width:44px;flex:none;padding-top:4px}
+.step-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--canopy)}
+.steps h3{font-size:21px;margin:5px 0 5px}
+.steps p{font-size:14.5px;color:var(--secondary)}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr;gap:36px}}
+
+/* ---------- earnings ---------- */
+.earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.ledger,.rank{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow-sm)}
+.ledger-head,.rank-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ledger-head h3,.rank-head h3{font-size:23px}
+.ledger-head span{font-size:13px;color:var(--muted)}
+.ledger-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ledger-stats div{border:1px solid var(--line-soft);background:var(--fern);border-radius:12px;padding:14px 10px;text-align:center}
+.ls-icon{display:block;font-size:17px;color:var(--canopy);margin-bottom:4px}
+.ledger-stats b{display:block;font-size:19px;color:var(--ink)}
+.ledger-stats small{font-size:12px;color:var(--muted)}
+.ledger-rows{list-style:none}
+.ledger-rows li{display:flex;align-items:center;gap:13px;padding:13px 2px;border-top:1px solid var(--line-soft)}
+.lr-tile{width:38px;height:38px;border-radius:10px;background:rgba(64,145,108,.13);color:var(--forest);display:grid;place-items:center;font-weight:700;flex:none}
+.lr-main{flex:1}.lr-main b{color:var(--ink);display:block;font-size:15px}.lr-main small{color:var(--muted);font-size:12.5px}
+.lr-amt{color:var(--forest);font-size:16px}
+.ledger-foot{margin-top:16px;font-size:13px;color:var(--muted)}
+.rank-list{list-style:none}
+.rank-list li{display:flex;gap:14px;padding:15px 14px;border:1px solid var(--line-soft);border-radius:12px;margin-bottom:10px}
+.rank-list li.top{border:1.5px solid var(--canopy);background:rgba(64,145,108,.05)}
+.rk{font-family:var(--mono);font-weight:600;color:var(--canopy);width:22px;flex:none;padding-top:3px}
+.rk-main{flex:1}.rk-main b{color:var(--ink);font-size:16px}.rk-main small{display:block;color:var(--muted);font-size:12.5px}
+.rk-main em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--canopy);display:block;margin:3px 0}
+.rk-main p{font-size:13px;color:var(--secondary);margin-top:4px}
+.rk-rate{font-size:19px;color:var(--forest)}.rk-rate span{font-size:12px;color:var(--muted)}
+.rank-foot{font-size:13px;color:var(--muted)}
+@media(max-width:820px){.earn-grid{grid-template-columns:1fr}}
+
+/* ---------- calculator ---------- */
+.calc{margin-top:20px;background:var(--forest);border-radius:18px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:44px;color:#D8E8DC;overflow:hidden;position:relative}
+.calc h3{color:#fff;font-size:32px}
+.calc h3 em{color:#9ED1B2}
+.calc-copy p{font-size:15px;color:#C4D8CA;margin-top:12px;max-width:440px}
+.calc-result{display:flex;gap:28px;margin-top:26px}
+.calc-result small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9DB8A8}
+.calc-result b{font-family:var(--serif);font-size:34px;color:#fff;font-weight:500}
+.calc-result b span{font-size:16px}
+.calc-break{font-size:13.5px !important;color:#9DB8A8 !important;margin-top:14px !important}
+.calc-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.calc-form label{font-size:13px;font-weight:600;color:#D8E8DC;display:block}
+.calc-form select,.calc-form input[type=range]{width:100%;margin-top:7px;background:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.calc-form label:last-of-type{grid-column:1/-1}
+.calc-note{grid-column:1/-1;font-size:12.5px;color:#9DB8A8;margin-top:4px}
+@media(max-width:820px){.calc{grid-template-columns:1fr;padding:26px}.calc-form{grid-template-columns:1fr}}
+
+/* ---------- nudges ---------- */
+.nudges{background:var(--forest);color:#D8E8DC;padding:88px 0}
+.nudges h2{color:#fff}
+.nudges .lede{color:#B9CDBF}
+.nudge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:44px}
+.nudge-card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:24px}
+.nudge-card .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9ED1B2}
+.nudge-card h3{color:#fff;font-size:22px;margin:10px 0 6px}
+.nudge-card p{font-size:14.5px;color:#B9CDBF}
+.nudge-card .example{margin-top:14px;border-top:1px dashed rgba(255,255,255,.18);padding-top:12px;font-size:14px;color:#EAF3ED}
+.nudge-card .example b{color:#fff}
+.nudge-principle{margin-top:32px;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:22px 24px;display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.nudge-principle p{max-width:560px;font-size:15px;color:#C4D8CA}
+.nudge-principle p b{color:#fff}
+.nudge-principle .chips{display:flex;gap:8px;flex-wrap:wrap}
+.nudge-principle .chips span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;color:#EAF3ED}
+@media(max-width:760px){.nudge-grid{grid-template-columns:1fr}}
+
+/* ---------- languages / hood / get / faq ---------- */
+.langs{padding:80px 0 8px}
+.lang-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.lang-chips span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;color:var(--secondary)}
+.lang-chips span:first-child{background:var(--forest);color:#fff;border-color:var(--forest)}
+.hood{padding:88px 0}
+.hood-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.arch{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.arch-box{border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;gap:16px;align-items:center;box-shadow:var(--shadow-sm)}
+.arch-box b{color:var(--ink);font-size:15px;display:block}
+.arch-box small{font-size:12.5px;color:var(--muted)}
+.arch-box .port{font-family:var(--mono);font-size:11px;color:var(--canopy);white-space:nowrap}
+.arch-arrow{text-align:center;color:var(--canopy);font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:7px 0}
+.arch-external{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;font-size:13.5px;color:var(--secondary)}
+.hood-facts{margin-top:26px;border-top:1px solid var(--line)}
+.hood-facts li{list-style:none;display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px}
+.hood-facts b{color:var(--ink);font-weight:600;white-space:nowrap}
+.hood-facts span{color:var(--secondary);text-align:right}
+.honest{margin-top:22px;background:var(--ochre-bg);border:1px solid #EADFC2;border-radius:12px;padding:18px 20px;font-size:14px;color:#6B4E12}
+.honest b{color:#4A350A}
+.get{padding:88px 0;background:var(--fern);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.get-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.get-steps{list-style:none;counter-reset:get}
+.get-steps li{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.get-steps li::before{counter-increment:get;content:counter(get,decimal-leading-zero);font-family:var(--mono);font-weight:600;color:var(--canopy);padding-top:3px}
+.get-steps h3{font-size:19px;margin-bottom:3px}
+.get-steps p{font-size:14.5px;color:var(--secondary)}
+.get-steps code{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--forest)}
+.get-card{background:var(--forest);color:#D8E8DC;border-radius:18px;padding:30px}
+.get-card h3{color:#fff;font-size:27px;margin-bottom:10px}
+.get-card p{font-size:15px;color:#C4D8CA}
+.get-card .btn{margin-top:22px}
+.get-card ul{list-style:none;margin-top:22px}
+.get-card li{font-size:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14);color:#EAF3ED}
+.get-card li::before{content:"\2713  ";color:#9ED1B2;font-weight:700}
+@media(max-width:900px){.hood-grid,.get-grid{grid-template-columns:1fr;gap:36px}}
+.faq{padding:88px 0 96px}
+.faq-list{max-width:760px;margin-top:36px;border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item button{width:100%;background:none;border:0;text-align:left;padding:20px 4px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:16px;cursor:pointer}
+.faq-item button::after{content:"+";font-family:var(--mono);color:var(--canopy);font-weight:400}
+.faq-item.open button::after{content:"\2013"}
+.faq-answer{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-answer p{padding:0 4px 20px;font-size:15px;color:var(--secondary);max-width:680px}
+footer{background:var(--forest-2);color:#A9C2B2;padding:48px 0 36px}
+.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.foot .brand-word{color:#fff}
+.foot a{color:#D8E8DC}
+.foot a:hover{color:#fff}
+.foot small{display:block;margin-top:6px;font-size:13px;color:#7E9A88}
+.foot-links{display:flex;gap:24px;font-size:14px;flex-wrap:wrap}
+.copyright{margin-top:32px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#7E9A88;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header id="siteHeader">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Saarthi home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="M8.5 10.5a3.5 3.5 0 0 0 7 0"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg></span>
+      <span><span class="brand-word">Saarthi<span>.</span></span><span class="brand-sub" style="display:block">Voice-first gig companion</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a><a href="#earnings">Earnings</a><a href="#nudges">Nudges</a><a href="#hood">Under the hood</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="github-link" href="https://github.com/Nagaraj0000b/Saarthi-Ai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.1 11.1 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 1.28.41.36.78 1.15.78 2.32v3.44c0 .3.21.67.8.55A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span>GitHub</span></a>
+      <a class="btn btn-dark btn-sm" href="#get">Get the app</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Android &middot; For riders, drivers &amp; delivery partners</p>
+      <h1>Hands on the handlebar.<br><em>Voice</em> on the check-in.</h1>
+      <p class="lede">Saarthi listens to a thirty-second voice check-in, logs your shift, works out which platform pays best right now &mdash; and tells you when to stop before the exhaustion costs you money.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-dark" href="#how">See how it works <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn-ghost" href="https://github.com/Nagaraj0000b/Saarthi-Ai" target="_blank" rel="noopener">View the code</a>
+      </div>
+      <p class="hero-note"><strong>No typing between deliveries.</strong> Hold the mic, talk like you would to a friend, and Saarthi writes it down.</p>
+      <div class="hero-facts">
+        <div><b>14</b><span>languages spoken</span></div>
+        <div><b>26</b><span>platforms ranked</span></div>
+        <div><b>6</b><span>steps, one voice note</span></div>
+        <div><b>50,000</b><span>shifts in training</span></div>
+      </div>
+    </div>
+
+    <div class="phone-stage">
+      <div>
+        <div class="phone" role="region" aria-label="Interactive preview of the Saarthi app">
+          <div class="phone-screen">
+            <div class="phone-notch"><i></i></div>
+            <div class="p-head">
+              <button class="p-lang" id="langPill" type="button" title="Switch demo language">ENG &#9662;</button>
+              <span class="p-loc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> Bengaluru</span>
+              <span class="p-avatar" aria-label="Profile">NB</span>
+            </div>
+            <div class="p-nudge" id="phoneNudge">
+              <span class="ico" aria-hidden="true">&#9729;</span>
+              <div><b>Heavy rain nearby</b><p>Expect slower drop-offs. Saarthi will re-rank platforms as the rain eases.</p></div>
+              <button type="button" aria-label="Dismiss nudge" onclick="document.getElementById('phoneNudge').classList.add('hide')">&times;</button>
+            </div>
+            <div class="p-rec">
+              <div class="p-rec-top"><span>BEST JOB RIGHT NOW</span><span class="p-ai">AI</span></div>
+              <div class="p-best">
+                <span class="tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h11l3 3v7h-3v-3H6v3H3z"/><path d="M14 7h4l3 3v4h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+                <span><b id="recJob">Zomato</b><small>Food delivery</small><span class="why" id="recWhy">Rain easing &middot; demand rising</span></span>
+                <span class="p-rate"><b id="recRate">&rupee;212</b><span>/hr</span></span>
+              </div>
+            </div>
+            <div class="p-chat" id="chatLog" aria-live="polite"></div>
+            <div class="p-summary" id="phoneSummary"></div>
+            <div class="p-mic-wrap">
+              <span class="p-status" id="micStatus">HOLD TO SPEAK</span>
+              <button class="p-mic" id="micBtn" type="button" aria-label="Hold to speak — press to run the demo check-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button>
+              <p class="p-mic-hint">Press the mic to run a real check-in</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-steps" id="demoSteps" aria-hidden="true">
+          <span>Greet</span><span>Mood</span><span>Platform</span><span>Earnings</span><span>Hours</span><span>Summary</span>
+        </div>
+        <p class="demo-caption" id="demoCaption">This is a live walkthrough of the actual six-step flow — greeting to summary.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ PROBLEM ============ -->
+<section style="padding:88px 0">
+  <div class="wrap">
+    <div class="reveal" style="max-width:680px">
+      <p class="eyebrow">The problem</p>
+      <h2 style="margin:16px 0 18px">You finish a shift. Then you have to <em>re-live</em> it in an app.</h2>
+      <p class="lede" style="max-width:620px">Most gig tools ask for a login, a form, and five fields typed one-handed between orders. By the time you&rsquo;ve written it down, the shift is gone &mdash; and so is the chance to decide where the next hour earns more.</p>
+    </div>
+    <div class="problem-grid reveal">
+      <article class="problem-card"><span class="num">01</span><h3>Typing while riding</h3><p>Forms, keyboards and small screens don&rsquo;t belong on a moving scooter. Saarthi takes one spoken sentence instead.</p></article>
+      <article class="problem-card"><span class="num">02</span><h3>Guessing where to go next</h3><p>Three apps, three different payouts, weather changing by the hour. &ldquo;Which one pays now?&rdquo; shouldn&rsquo;t be a guess.</p></article>
+      <article class="problem-card"><span class="num">03</span><h3>Pushing until you drop</h3><p>Hours stack up quietly. By day six, exhaustion is the default &mdash; and it costs earnings when you finally stop.</p></article>
+      <article class="problem-card"><span class="num">04</span><h3>No record when it matters</h3><p>Rent week, a dispute, a loan application. If it wasn&rsquo;t written down, it didn&rsquo;t happen.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how" style="padding:88px 0;background:var(--fern);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap how-grid">
+    <div class="reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 style="margin:16px 0 18px">One conversation. <em>Nothing to type.</em></h2>
+      <p class="lede">Saarthi runs a fixed six-step conversation &mdash; greeting, mood, platform, earnings, hours, summary. Fixed on purpose: when the input is noisy speech in a code-mixed language, a predictable flow is a debuggable flow.</p>
+      <div class="how-callout">
+        <p><b>Try it above.</b> Press the mic in the phone and watch the whole check-in play out, step by step.</p>
+        <p class="muted">In the real app you hold the mic, speak, and release. Saarthi answers out loud, in your language.</p>
+      </div>
+      <p class="how-note">If a step is unclear, Saarthi asks again &mdash; it never guesses at your earnings.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><div><span class="step-label">Step 01 &middot; Speak</span><h3>Hold the mic and talk</h3><p>Recordings are transcribed by Google Speech-to-Text, then translated to English for extraction.</p></div></li>
+      <li><div><span class="step-label">Step 02 &middot; Understand</span><h3>Gemini reads the shift</h3><p>Amounts, hours and platforms are extracted and checked against sentiment &mdash; &ldquo;earned 850&rdquo; isn&rsquo;t confused with &ldquo;lost 850&rdquo;.</p></div></li>
+      <li><div><span class="step-label">Step 03 &middot; Save</span><h3>Your shift is written down</h3><p>Earnings, hours and mood land in your ledger automatically. Edit any entry later in one tap.</p></div></li>
+      <li><div><span class="step-label">Step 04 &middot; Predict</span><h3>XGBoost ranks your platforms</h3><p>Seventeen features &mdash; weather, traffic, mood, workload, history &mdash; scored against every platform you&rsquo;ve registered.</p></div></li>
+      <li><div><span class="step-label">Step 05 &middot; Check in</span><h3>Wellbeing, not just money</h3><p>Hours today, hours over three days and consecutive workdays feed a burnout-risk check.</p></div></li>
+      <li><div><span class="step-label">Step 06 &middot; Nudge</span><h3>One useful message, not five</h3><p>Background evaluators prepare nudges; a dispatcher applies quiet hours, spacing and daily caps first.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ EARNINGS ============ -->
+<section id="earnings" style="padding:88px 0">
+  <div class="wrap">
+    <div class="reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap">
+      <div style="max-width:600px"><p class="eyebrow">Earnings &amp; recommendations</p>
+      <h2 style="margin:16px 0 14px">The ledger, and <em>where the money is now.</em></h2>
+      <p class="lede">Every spoken check-in becomes a clean record. Every morning, the model re-ranks your platforms from live weather and traffic &mdash; so &ldquo;which app?&rdquo; has an answer.</p></div>
+      <p class="mono" style="color:var(--muted)">Sample data &middot; Bengaluru</p>
+    </div>
+    <div class="earn-grid reveal">
+      <div class="ledger">
+        <div class="ledger-head"><h3>Earnings</h3><span>3 entries logged</span></div>
+        <div class="ledger-stats">
+          <div><span class="ls-icon" aria-hidden="true">&#8377;</span><b>&#8377;2,610</b><small>Earned</small></div>
+          <div><span class="ls-icon" aria-hidden="true">&#9200;</span><b>12.5h</b><small>Hours</small></div>
+          <div><span class="ls-icon" aria-hidden="true">&#8599;</span><b>&#8377;209</b><small>Avg / hr</small></div>
+        </div>
+        <ul class="ledger-rows">
+          <li><span class="lr-tile">Z</span><span class="lr-main"><b>Zomato</b><small>Today &middot; 4h &middot; &#8377;212/hr</small></span><b class="lr-amt">&#8377;850</b></li>
+          <li><span class="lr-tile">U</span><span class="lr-main"><b>Uber</b><small>Yesterday &middot; 5h &middot; &#8377;224/hr</small></span><b class="lr-amt">&#8377;1,120</b></li>
+          <li><span class="lr-tile">S</span><span class="lr-main"><b>Swiggy</b><small>Yesterday &middot; 3.5h &middot; &#8377;183/hr</small></span><b class="lr-amt">&#8377;640</b></li>
+        </ul>
+        <p class="ledger-foot">Exportable as a PDF report &middot; Edit or delete any entry</p>
+      </div>
+      <div class="rank">
+        <div class="rank-head"><h3>Best job assignments</h3><span class="p-ai">AI</span></div>
+        <ol class="rank-list">
+          <li class="top"><span class="rk">1</span><div class="rk-main"><b>Zomato</b><small>Food delivery</small><em>RECOMMENDED</em><p>Rain easing &mdash; food demand rising in Koramangala.</p></div><b class="rk-rate">&#8377;212<span>/hr</span></b></li>
+          <li><span class="rk">2</span><div class="rk-main"><b>Uber</b><small>Ride-hailing</small><p>Airport queue clearing; surge likely after 6 pm.</p></div><b class="rk-rate">&#8377;198<span>/hr</span></b></li>
+          <li><span class="rk">3</span><div class="rk-main"><b>Swiggy</b><small>Food delivery</small><p>Steady, but below your recent average.</p></div><b class="rk-rate">&#8377;171<span>/hr</span></b></li>
+          <li><span class="rk">4</span><div class="rk-main"><b>Rapido</b><small>Bike taxi</small><p>Heavy congestion on the ring road.</p></div><b class="rk-rate">&#8377;163<span>/hr</span></b></li>
+        </ol>
+        <p class="rank-foot">Ranked by predicted hourly earnings, from your live context.</p>
+      </div>
+    </div>
+
+    <div class="calc reveal">
+      <div class="calc-copy">
+        <p class="eyebrow" style="color:#9ED1B2">Try the maths</p>
+        <h3>What would an hour earn, <em>right now?</em></h3>
+        <p>A simplified stand-in for the live model. The real engine weighs 17 features &mdash; including your hours today, your last three days, and your mood. This one shows the shape of the decision.</p>
+        <div class="calc-result">
+          <div><small>Predicted rate</small><b id="calcRate">&#8377;185<span>/hr</span></b></div>
+          <div><small>For <span id="calcHoursLabel">4</span> hours</small><b id="calcTotal">&#8377;740</b></div>
+        </div>
+        <p class="calc-break" id="calcBreak">Base &#8377;185 &middot; Clear weather +6% &middot; Clear roads +8%</p>
+      </div>
+      <form class="calc-form" id="calcForm">
+        <label>Platform
+          <select id="fPlatform"><option value="zomato">Zomato</option><option value="uber">Uber</option><option value="swiggy">Swiggy</option><option value="rapido">Rapido</option><option value="blinkit">Blinkit</option><option value="zepto">Zepto</option></select>
+        </label>
+        <label>Weather
+          <select id="fWeather"><option value="6">Clear skies</option><option value="4">Light rain</option><option value="-18">Heavy rain</option><option value="-6">Heat &mdash; 38&deg;C+</option></select>
+        </label>
+        <label>Traffic
+          <select id="fTraffic"><option value="8">Clear roads</option><option value="0">Moderate</option><option value="-12">Heavy congestion</option></select>
+        </label>
+        <label>Mood
+          <select id="fMood"><option value="4">Going well</option><option value="0">Neutral</option><option value="-5">Exhausted</option></select>
+        </label>
+        <label style="grid-column:1/-1">Hours planned &mdash; <output id="hoursOut">4h</output>
+          <input type="range" id="fHours" min="1" max="12" step="0.5" value="4" aria-label="Hours planned">
+        </label>
+        <p class="calc-note">Illustrative estimate only &mdash; not a promise of pay. Platform rates change constantly.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<!-- ============ NUDGES ============ -->
+<section id="nudges" class="nudges">
+  <div class="wrap">
+    <div class="reveal" style="max-width:640px">
+      <p class="eyebrow" style="color:#9ED1B2">Nudges, on purpose</p>
+      <h2 style="margin:16px 0 14px">A nudge you can trust is one you rarely see.</h2>
+      <p class="lede">Saarthi&rsquo;s nudges are generated in the background &mdash; never in the middle of your check-in &mdash; and a dispatcher decides whether one is worth sending at all.</p>
+    </div>
+    <div class="nudge-grid reveal">
+      <article class="nudge-card"><span class="tag">Weather &middot; High priority</span><h3>Heavy rain, slow drop-offs</h3><p>Live weather is polled every 30 minutes. When conditions turn, you hear about it before the rain does.</p><p class="example"><b>Example:</b> &ldquo;Heavy rain near Koramangala. Expect slower drop-offs &mdash; Saarthi will re-rank as it eases.&rdquo;</p></article>
+      <article class="nudge-card"><span class="tag">Daily target</span><h3>Your goal, checked hourly</h3><p>Set a daily target and Saarthi checks your pace against it, hour by hour, without nagging between shifts.</p><p class="example"><b>Example:</b> &ldquo;You&rsquo;re on pace &mdash; &#8377;420 of &#8377;1,000 by noon. One more good hour gets you there.&rdquo;</p></article>
+      <article class="nudge-card"><span class="tag">Wellbeing</span><h3>Burnout risk, gently raised</h3><p>Long days, three-day streaks and low mood are scored together. The message is a suggestion to rest &mdash; never a lockout.</p><p class="example"><b>Example:</b> &ldquo;Sixth straight day, and you&rsquo;ve sounded tired all week. A break now beats a crash tomorrow.&rdquo;</p></article>
+      <article class="nudge-card"><span class="tag">Optimisation</span><h3>Small moves, real money</h3><p>When another platform is clearly paying better, Saarthi says so plainly &mdash; with the numbers, not hype.</p><p class="example"><b>Example:</b> &ldquo;Uber is paying &#8377;198/hr vs &#8377;171 on Swiggy right now. Worth the switch?&rdquo;</p></article>
+    </div>
+    <div class="nudge-principle reveal">
+      <p><b>Designed not to spam.</b> Quiet hours are respected, every type has its own cooldown, and a global spacing rule plus a daily cap sit on top. If it isn&rsquo;t worth your attention, it doesn&rsquo;t send.</p>
+      <div class="chips"><span>Quiet hours</span><span>Per-type cooldowns</span><span>Daily cap</span><span>6-hour expiry</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LANGUAGES ============ -->
+<section class="langs">
+  <div class="wrap reveal">
+    <p class="eyebrow">Fourteen languages</p>
+    <h2 style="margin:16px 0 12px">Speak the way <em>you</em> speak.</h2>
+    <p class="lede">The interface, speech recognition and voice replies run in all fourteen &mdash; because a worker in Madurai and a worker in Guwahati shouldn&rsquo;t need English to log a shift.</p>
+    <div class="lang-chips">
+      <span>English</span><span>Hindi</span><span>Kannada</span><span>Telugu</span><span>Tamil</span><span>Marathi</span><span>Malayalam</span><span>Bengali</span><span>Urdu</span><span>Gujarati</span><span>Punjabi</span><span>Odia</span><span>Assamese</span><span>Bhojpuri</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UNDER THE HOOD ============ -->
+<section id="hood" class="hood">
+  <div class="wrap">
+    <div class="reveal" style="max-width:640px">
+      <p class="eyebrow">Under the hood</p>
+      <h2 style="margin:16px 0 14px">Three services. One conversation.</h2>
+      <p class="lede">Saarthi is a Kotlin app, a Node API and a Python ML service &mdash; held together by a deterministic LangGraph state machine, not a free-form agent that might wander off.</p>
+    </div>
+    <div class="hood-grid">
+      <div class="reveal">
+        <div class="arch">
+          <div class="arch-box"><div><b>Android &mdash; Kotlin + Jetpack Compose</b><small>Voice capture, chat, earnings, history, reports</small></div><span class="port">minSdk 26</span></div>
+          <p class="arch-arrow">v &nbsp;HTTP / JSON + audio &nbsp; v</p>
+          <div class="arch-box"><div><b>Node API &mdash; Express 5</b><small>Auth, chat orchestration, nudges, TTS, cron</small></div><span class="port">:5000</span></div>
+          <p class="arch-arrow">v &nbsp;predictions &amp; /chat/turn &nbsp; v</p>
+          <div class="arch-box"><div><b>ML engine &mdash; FastAPI + XGBoost</b><small>Earnings ranking, burnout risk, LangGraph voice flow</small></div><span class="port">:8000</span></div>
+          <p class="arch-arrow">v &nbsp;persists &nbsp; v</p>
+          <div class="arch-box"><div><b>MongoDB</b><small>Users, earnings, conversations, nudges, work logs</small></div><span class="port">5 collections</span></div>
+          <p class="arch-arrow">external services</p>
+          <p class="arch-external">Google Speech-to-Text &middot; Translate &middot; Text-to-Speech &middot; Gemini (Vertex AI) &middot; OpenWeather &middot; Google Maps traffic</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <ul class="hood-facts">
+          <li><b>17 features</b><span>Platform, weather, traffic, mood, workload</span></li>
+          <li><b>50,000 rows</b><span>Synthetic training set &mdash; 26 platforms, 6 cities</span></li>
+          <li><b>90 / 101 tests</b><span>Jest suites for the nudge engine and dispatch</span></li>
+          <li><b>71 commits</b><span>One author, end to end</span></li>
+          <li><b>Fallbacks everywhere</b><span>Rule-based ranking if the ML service is down</span></li>
+        </ul>
+        <div class="honest"><b>Honest footnote.</b> The training data is simulated, so model scores are holdout results on that synthetic set &mdash; not field results from real riders. That&rsquo;s why the page shows the maths plainly, and why the app falls back to transparent rules when the model is unavailable.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GET ============ -->
+<section id="get" class="get">
+  <div class="wrap get-grid">
+    <div class="reveal">
+      <p class="eyebrow">Get the app</p>
+      <h2 style="margin:16px 0 14px">Built for Android. <em>Open source.</em></h2>
+      <p class="lede">Saarthi runs on Android 8.0 and up. The full codebase &mdash; app, API and ML engine &mdash; is on GitHub, with an installation guide in the repo.</p>
+      <ol class="get-steps">
+        <li><div><h3>Clone the repo</h3><p><code>git clone https://github.com/Nagaraj0000b/Saarthi-Ai.git</code></p></div></li>
+        <li><div><h3>Start the services</h3><p>Node API on port 5000, ML engine on 8000, MongoDB locally. The guide walks through every step.</p></div></li>
+        <li><div><h3>Run it in Android Studio</h3><p>Open <code>GigOne/android</code>, point it at your backend, and press run &mdash; emulator or a physical phone over USB.</p></div></li>
+      </ol>
+    </div>
+    <aside class="get-card reveal">
+      <h3>What&rsquo;s inside</h3>
+      <p>Everything you saw on this page, working together.</p>
+      <ul>
+        <li>Voice check-in in 14 languages</li>
+        <li>Earnings ledger with PDF export</li>
+        <li>XGBoost platform ranking</li>
+        <li>Burnout-risk checks</li>
+        <li>Throttled, quiet-hours-aware nudges</li>
+      </ul>
+      <a class="btn btn-dark" href="https://github.com/Nagaraj0000b/Saarthi-Ai" target="_blank" rel="noopener">Open the repository <span aria-hidden="true">&rarr;</span></a>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="faq">
+  <div class="wrap reveal">
+    <p class="eyebrow">Questions</p>
+    <h2 style="margin:16px 0 0">Fair questions, straight answers.</h2>
+    <div class="faq-list">
+      <div class="faq-item"><button type="button" aria-expanded="false">Do I have to type anything?</button><div class="faq-answer"><p>No. You hold the mic and speak &mdash; Saarthi asks the questions, transcribes your answers, and speaks back. Text entry exists only for editing an entry afterwards.</p></div></div>
+      <div class="faq-item"><button type="button" aria-expanded="false">Which platforms does it work with?</button><div class="faq-answer"><p>The model is trained across 26 platforms &mdash; from Zomato, Swiggy and Uber to Rapido, Blinkit and Zepto &mdash; and ranks the ones you&rsquo;ve registered in your profile. You add your own; Saarthi doesn&rsquo;t need to know the others.</p></div></div>
+      <div class="faq-item"><button type="button" aria-expanded="false">Does it work offline?</button><div class="faq-answer"><p>Not yet. Speech recognition, translation and the predictions need a connection. The earnings ledger stays on the device until you&rsquo;re back online.</p></div></div>
+      <div class="faq-item"><button type="button" aria-expanded="false">Is the &ldquo;best job&rdquo; prediction a guarantee?</button><div class="faq-answer"><p>No &mdash; it&rsquo;s a prediction from live weather, traffic and your history, and platform rates move constantly. Think of it as a strong suggestion with the reasoning attached, not a promise.</p></div></div>
+      <div class="faq-item"><button type="button" aria-expanded="false">Is my data private?</button><div class="faq-answer"><p>Accounts are protected with JWT authentication, and your earnings, mood and conversation history live in your own account. You can correct or delete any earnings entry at any time.</p></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <span class="brand-word">Saarthi<span style="color:var(--canopy-soft)">.</span></span>
+        <small>Voice-first decision support for gig workers in India.<br>Also known as GigOne.</small>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#how">How it works</a><a href="#earnings">Earnings</a><a href="#hood">Under the hood</a><a href="https://github.com/Nagaraj0000b/Saarthi-Ai" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+    <div class="copyright"><span>&copy; 2026 Nagaraj B. Built end to end &mdash; Android, API, ML engine and nudge system.</span><span>Sample data on this page is illustrative.</span></div>
+  </div>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var delay = function (ms) { return new Promise(function (r) { setTimeout(r, reduced ? 60 : ms); }); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Header border on scroll */
+  var header = $("siteHeader");
+  var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* Reveal on scroll */
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else { revealEls.forEach(function (el) { el.classList.add("in"); }); }
+
+  /* ---------- Phone demo: the six-step check-in ---------- */
+  var chat = $("chatLog"), mic = $("micBtn"), status = $("micStatus"),
+      summary = $("phoneSummary"), steps = $("demoSteps").children,
+      caption = $("demoCaption"), langPill = $("langPill");
+  var running = false, greeted = false, langIndex = 0;
+  var langs = [
+    { code: "ENG", greet: "Namaste, Nagaraj. How was the shift today \u2014 tired, okay, or going well?" },
+    { code: "HIN", greet: "Namaste, Nagaraj. Aaj ka shift kaisa raha \u2014 thaka hua, theek, ya accha?" },
+    { code: "KAN", greet: "Namaskara, Nagaraj. Ivana shift ela iradhu \u2014 beda, theek, illava nalla?" }
+  ];
+  var script = [
+    { who: "ai", text: function () { return langs[langIndex].greet; } },
+    { who: "user", text: "Tired, but okay. Rain in the evening." },
+    { who: "ai", text: "Which platform was it?" },
+    { who: "user", text: "Zomato." },
+    { who: "ai", text: "How much did you earn?" },
+    { who: "user", text: "Eight fifty." },
+    { who: "ai", text: "And how many hours?" },
+    { who: "user", text: "Four hours." },
+    { who: "ai", text: "Logged \u2014 Zomato, \u20B9850 in 4 hours, \u20B9212 an hour. Anything else?" },
+    { who: "user", text: "That\u2019s it." },
+    { who: "ai", text: "Saved. Right now Zomato is paying best near you \u2014 \u20B9212/hr against \u20B9168 on Swiggy. Rest before the night peak." }
+  ];
+  function setStep(i) {
+    for (var j = 0; j < steps.length; j++) {
+      steps[j].classList.toggle("done", j < i);
+      steps[j].classList.toggle("now", j === i);
+    }
+  }
+  function addBubble(who, text) {
+    var wrap = document.createElement("div");
+    wrap.className = "bubble " + (who === "user" ? "user" : "ai");
+    var whoEl = document.createElement("p"); whoEl.className = "who";
+    whoEl.textContent = who === "user" ? "You" : "Saarthi";
+    var txt = document.createElement("div"); txt.className = "text"; txt.textContent = text;
+    wrap.appendChild(whoEl); wrap.appendChild(txt);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function showTyping() {
+    var t = document.createElement("div");
+    t.className = "typing"; t.setAttribute("aria-hidden", "true");
+    t.innerHTML = "<i></i><i></i><i></i>";
+    var holder = document.createElement("div"); holder.className = "bubble ai"; holder.appendChild(t);
+    holder.id = "typingBubble"; chat.appendChild(holder);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function hideTyping() { var t = $("typingBubble"); if (t) t.remove(); }
+  function setStatus(text, live) {
+    status.textContent = text; status.classList.toggle("live", !!live);
+  }
+  async function runDemo() {
+    if (running) return;
+    running = true; mic.disabled = true; mic.classList.add("recording");
+    summary.classList.remove("show"); summary.innerHTML = "";
+    chat.innerHTML = ""; setStep(0);
+    caption.textContent = "Listening\u2026 Saarthi is asking its six questions, one at a time.";
+    for (var i = 0; i < script.length; i++) {
+      var stepIndex = Math.min(5, Math.floor(i / 2));
+      if (script[i].who === "ai") {
+        setStatus("THINKING\u2026"); showTyping();
+        await delay(750); hideTyping(); addBubble("ai", script[i].text());
+        setStatus("HOLD TO SPEAK");
+        await delay(650);
+      } else {
+        setStatus("LISTENING\u2026", true); mic.classList.add("recording");
+        await delay(900); mic.classList.remove("recording");
+        addBubble("user", script[i].text());
+        setStatus("HOLD TO SPEAK"); setStep(stepIndex + 1);
+        await delay(450);
+      }
+    }
+    summary.innerHTML = "<b>Saved.</b> Zomato &middot; \u20B9850 &middot; 4h &middot; \u20B9212/hr &mdash; added to your ledger.";
+    summary.classList.add("show");
+    setStep(6);
+    caption.textContent = "Done. Press the mic again to replay the check-in.";
+    setStatus("HOLD TO SPEAK");
+    mic.classList.remove("recording"); mic.disabled = false; running = false;
+  }
+  mic.addEventListener("click", runDemo);
+  langPill.addEventListener("click", function () {
+    if (running) return;
+    langIndex = (langIndex + 1) % langs.length;
+    langPill.textContent = langs[langIndex].code + " \u25BE";
+    chat.innerHTML = ""; summary.classList.remove("show"); setStep(0);
+    caption.textContent = "Saarthi will reply in " + langs[langIndex].code + ". Press the mic to hear the greeting.";
+  });
+  /* Greet on load, once the phone scrolls into view */
+  var greetedOnce = false;
+  if ("IntersectionObserver" in window) {
+    var phoneObs = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting && !greetedOnce) { greetedOnce = true; addBubble("ai", langs[langIndex].greet); setStep(1); }
+    }, { threshold: 0.4 });
+    phoneObs.observe($("chatLog"));
+  } else { addBubble("ai", langs[langIndex].greet); setStep(1); }
+
+  /* ---------- Earnings calculator (illustrative) ---------- */
+  var bases = { zomato: 185, uber: 198, swiggy: 172, rapido: 165, blinkit: 158, zepto: 150 };
+  var weatherNames = { "6": "Clear weather +6%", "4": "Light rain +4%", "-18": "Heavy rain \u221218%", "-6": "Heat \u22126%" };
+  var trafficNames = { "8": "Clear roads +8%", "0": "Moderate traffic", "-12": "Heavy congestion \u221212%" };
+  var moodNames = { "4": "Going well +4%", "0": "Neutral", "-5": "Exhausted \u22125%" };
+  function fmt(n) { return "\u20B9" + Math.round(n).toLocaleString("en-IN"); }
+  function calc() {
+    var base = bases[$("fPlatform").value] || 185;
+    var w = parseInt($("fWeather").value, 10), t = parseInt($("fTraffic").value, 10),
+        m = parseInt($("fMood").value, 10), hours = parseFloat($("fHours").value);
+    var rate = base * (1 + (w + t + m) / 100);
+    $("calcRate").innerHTML = fmt(rate) + "<span>/hr</span>";
+    $("calcHoursLabel").textContent = hours;
+    $("calcTotal").textContent = fmt(rate * hours);
+    $("hoursOut").textContent = hours + "h";
+    $("calcBreak").textContent = "Base " + fmt(base) + " \u00B7 " + weatherNames[String(w)] +
+      " \u00B7 " + trafficNames[String(t)] + " \u00B7 " + moodNames[String(m)];
+  }
+  ["fPlatform", "fWeather", "fTraffic", "fMood", "fHours"].forEach(function (id) {
+    $(id).addEventListener("input", calc);
+  });
+  calc();
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll(".faq-item > button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var item = btn.parentElement, answer = item.querySelector(".faq-answer"),
+          open = item.classList.contains("open");
+      document.querySelectorAll(".faq-item.open").forEach(function (o) {
+        o.classList.remove("open"); o.querySelector(".faq-answer").style.maxHeight = null;
+        o.querySelector("button").setAttribute("aria-expanded", "false");
+      });
+      if (!open) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        answer.style.maxHeight = answer.scrollHeight + "px";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
